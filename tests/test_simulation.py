@@ -231,6 +231,18 @@ def test_score_groups_extracts_raw_scores():
     assert call["include_neighbors"] is False
 
 
+def test_score_groups_keeps_repeated_observations():
+    class _ListingIndex(_StubIndex):
+        def calculate_rare_class_affinity(self, text_samples, **kwargs):
+            result = super().calculate_rare_class_affinity(text_samples, **kwargs)
+            result.scores = [float(text) for text in text_samples]
+            return result
+
+    groups = [LabeledGroup(name="pos", label=1, observations=["0.9", "0.9", "0.1"])]
+    scored = score_groups(_ListingIndex(), groups)
+    np.testing.assert_allclose(scored[0].observation_scores, [0.9, 0.9, 0.1])
+
+
 def test_score_groups_handles_empty_group():
     index = _StubIndex()
     groups = [LabeledGroup(name="empty", label=1, observations=[])]

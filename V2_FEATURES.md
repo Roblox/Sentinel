@@ -290,4 +290,5 @@ always documented. Writing a column twice raises instead of overwriting.
 - `top_k` still forces a re-score. Caching the neighbour search would make it as cheap as
   the index axes, but that is a deeper change.
 - `RareClassAffinityResult.observation_scores` is keyed by observation text, so duplicate
-  observations within one group collapse into a single entry.
+  observations within one group collapse into a single entry there. The overall score counts
+  every observation; `RareClassAffinityResult.scores` lists them all, in input order.

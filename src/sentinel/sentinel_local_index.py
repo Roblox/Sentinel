@@ -824,6 +824,9 @@ class SentinelLocalIndex:
         )
 
         observation_scores = {}
+        # One score per input text, in input order. observation_scores is keyed by text, so
+        # a repeated text has a single entry there; the overall score must count each one.
+        scores = []
         explanations = {} if explain else None
 
         for i, q in enumerate(text_samples):
@@ -926,9 +929,9 @@ class SentinelLocalIndex:
             # Apply threshold to filter out borderline cases
             # If the score is below the minimum threshold, set it to zero
             if score < min_score_to_consider:
-                observation_scores[q] = 0.0
-            else:
-                observation_scores[q] = score
+                score = 0.0
+            observation_scores[q] = score
+            scores.append(float(score))
 
             # Per-text explainability
             if explain:
@@ -951,20 +954,16 @@ class SentinelLocalIndex:
 
         # Calculate the overall rare class affinity score by aggregating individual scores
         # If there are no scores, default to 0.0
-        if not observation_scores:
+        if not scores:
             rare_class_score = 0.0
         else:
-            rare_class_score = aggregation_function(
-                np.array(list(observation_scores.values()))
-            )
+            rare_class_score = aggregation_function(np.array(scores))
 
         # Aggregation metadata for explainability
         agg_name = getattr(aggregation_function, "__name__", str(aggregation_function))
         agg_stats = {
             "num_texts": len(text_samples),
-            "num_positive_scores": int(
-                np.sum(np.array(list(observation_scores.values())) > 0)
-            ),
+            "num_positive_scores": int(np.sum(np.array(scores) > 0)),
             "top_k_per_observation": top_k,
             "min_score_to_consider": float(min_score_to_consider),
         }
@@ -975,4 +974,5 @@ class SentinelLocalIndex:
             aggregation_name=agg_name,
             aggregation_stats=agg_stats,
             explanations=explanations if explain else None,
+            scores=scores,
         )
