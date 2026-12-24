@@ -57,12 +57,19 @@ index = SentinelLocalIndex(
 )
 
 # 5) Score a batch of NEW messages (imagine: one user's recent chat).
+#    The default overall score needs at least 10 messages; with fewer it is always 0.0.
 new_messages = [
     "Hey how are you?",
     "Do you want to grab lunch?",
     "I'm going to make you pay for this",
     "Cool, see you at 3pm",
     "You better watch your back",
+    "What time is practice tomorrow?",
+    "I liked that song you sent",
+    "You will be sorry if you tell anyone",
+    "My dog ate my sandwich",
+    "Good luck on your test!",
+    "See you tomorrow",
 ]
 
 result = index.calculate_rare_class_affinity(new_messages)

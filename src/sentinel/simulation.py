@@ -313,9 +313,12 @@ def score_groups(
             **cached_kwargs,
         )
 
-        observation_scores = np.asarray(
-            list(result.observation_scores.values()), dtype=float
-        )
+        # Prefer the per-input scores: observation_scores is keyed by text, so repeated
+        # observations would collapse and the sweep would tune on fewer than were sent.
+        scores = getattr(result, "scores", None)
+        if scores is None:
+            scores = list(result.observation_scores.values())
+        observation_scores = np.asarray(scores, dtype=float)
         scored.append(
             GroupObservationScores(
                 name=group.name,

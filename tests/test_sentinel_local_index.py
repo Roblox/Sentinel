@@ -179,6 +179,35 @@ class TestSentinelLocalIndex:
             assert "topk_positive" in ex and "topk_negative" in ex and "contrastive" in ex
 
 
+    def test_repeated_texts_all_count(self, mock_sentence_transformer):
+        """A text sent several times must weigh as much as several different texts."""
+        rare, common = [1.0, 0.0], [0.0, 1.0]
+        index = SentinelLocalIndex(
+            sentence_model=mock_sentence_transformer,
+            positive_embeddings=torch.tensor([rare]),
+            negative_embeddings=torch.tensor([common]),
+        )
+        ordinary = [f"ordinary {i}" for i in range(8)]
+        embeddings = torch.tensor([common] * 8 + [rare] * 4)
+
+        repeated = index.calculate_rare_class_affinity(
+            ordinary + ["threat"] * 4, embeddings
+        )
+        different = index.calculate_rare_class_affinity(
+            ordinary + [f"threat {i}" for i in range(4)], embeddings
+        )
+
+        assert different.rare_class_affinity_score > 0
+        assert repeated.rare_class_affinity_score == pytest.approx(
+            different.rare_class_affinity_score
+        )
+        assert repeated.aggregation_stats["num_texts"] == 12
+        assert repeated.aggregation_stats["num_positive_scores"] == 4
+        assert repeated.scores == pytest.approx(different.scores)
+        # The per-text mapping stays keyed by text.
+        assert len(repeated.observation_scores) == 9
+
+
 # Integration test combining various components
 @pytest.mark.integration
 def test_end_to_end_workflow():

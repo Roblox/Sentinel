@@ -176,13 +176,18 @@ user_recent_messages = [
     "What are you doing today?",
     "Do you have any pictures you can share?",
     "Where do you live?",
-    "Are your parents home right now?"
+    "Are your parents home right now?",
+    "I just got home from school",
+    "What game do you want to play?",
+    "That level was so hard",
+    "My brother is being annoying",
+    "See you online later"
 ]
 
 # Calculate rare class affinity across all observations
 result = index.calculate_rare_class_affinity(user_recent_messages)
 
-# Get the overall score (uses skewness by default)
+# Get the overall score (uses skewness by default, which needs at least 10 observations)
 overall_score = result.rare_class_affinity_score
 print(f"Overall rare class affinity score: {overall_score:.4f}")
 
@@ -325,6 +330,7 @@ res4 = index.calculate_rare_class_affinity(texts, aggregation_function=max_score
 Notes:
 - All aggregators operate over per‑observation scores where non‑confident observations are already clipped to 0.
 - The default `skewness` remains a good choice when user activity volume varies widely.
+- `skewness` needs at least 10 observations. With fewer it returns `0.0`, which means "not enough to judge", not "safe". For shorter lists pass another aggregator, such as `top_k_mean`.
 
 ## Simulation-based tuning
 

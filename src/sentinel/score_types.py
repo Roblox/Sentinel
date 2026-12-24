@@ -15,7 +15,7 @@
 """Data types for rare class detection and scoring."""
 
 from dataclasses import dataclass
-from typing import Dict, Optional, Any
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
@@ -41,6 +41,8 @@ class RareClassAffinityResult:
          (e.g. top_k, percentile, temperature, num_positives).
       explanations: Optional per-text explainability records describing which neighbors and
          components contributed to each score.
+      scores: One score per input text, in input order. Unlike observation_scores, which is
+         keyed by text, a text that was sent more than once appears here every time.
    """
 
    rare_class_affinity_score: float
@@ -48,3 +50,4 @@ class RareClassAffinityResult:
    aggregation_name: Optional[str] = None
    aggregation_stats: Optional[Dict[str, Any]] = None
    explanations: Optional[Dict[str, Any]] = None
+   scores: Optional[List[float]] = None
