@@ -14,9 +14,11 @@
 
 """Tests for IO modules in Sentinel."""
 
+import inspect
 import os
 import tempfile
 import pytest
+import smart_open.s3
 import torch
 import json
 
@@ -276,10 +278,12 @@ def test_create_s3_transport_params():
 
     params = create_s3_transport_params(access_key, secret_key)
     assert params is not None
-    assert "s3" in params
-    assert "client_kwargs" in params["s3"]
-    assert params["s3"]["client_kwargs"]["aws_access_key_id"] == access_key
-    assert params["s3"]["client_kwargs"]["aws_secret_access_key"] == secret_key
+    client_kwargs = params["client_kwargs"]["S3.Client"]
+    assert client_kwargs["aws_access_key_id"] == access_key
+    assert client_kwargs["aws_secret_access_key"] == secret_key
+
+    # smart_open drops transport params that its S3 module does not accept
+    assert set(params) <= set(inspect.signature(smart_open.s3.open).parameters)
 
     # Test with no credentials
     params = create_s3_transport_params()
