@@ -62,8 +62,9 @@ def create_s3_transport_params(
     """
     if aws_access_key_id and aws_secret_access_key:
         return {
-            "s3": {
-                "client_kwargs": {
+            # smart_open passes the "S3.Client" entry to boto3.client("s3", ...)
+            "client_kwargs": {
+                "S3.Client": {
                     "aws_access_key_id": aws_access_key_id,
                     "aws_secret_access_key": aws_secret_access_key,
                 }
